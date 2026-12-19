@@ -1,23 +1,33 @@
 # Лаб 16 — Эцсийн нэгтгэсэн даалгавар
 
-F.CSA313 Программ хангамжийн чанарын баталгаа ба тест (2026 намар)
+**Л.Мөнхжин (B242270094)** · F.CSA313 — Программ хангамжийн чанарын баталгаа ба тест
 
-Кино театрын тасалбарын үнийн логик (TicketPricing) — спецификацитай,
-гэхдээ хэрэгжүүлэлтэд ХЭД ХЭДЭН алдаа нуугдсан.
+## Орчны хувилбар
 
-## Урсгал
+[Java, Maven-ийн бодит гаралт](results/versions.txt).
 
-1. **Тест дизайн** — `test-design.md`-д EP/BVA хүснэгт бөглөх
-2. **Репо + CI** — branch protection, гурван хаалгатай `mvn -B verify`
-3. **PR #1** — спецификациас тестүүд бичих → улаан → алдаа баримтжуулж засах → ногоон
-4. **PR #2** — PIT mutation score хэмжиж сайжруулах
-5. **Review** — `review-checklist.md`-ээр
+## Тест дизайн ба эхний хэмжилт
 
-## Командууд
+[EP, BVA болон JUnit тестийн төлөвлөгөө](test-design.md) нь `TicketPricing.java`-ийн Javadoc спецификацид тулгуурласан 28 тохиолдлыг агуулна. Starter-ийн 8 тест бүгд ногоон байсан. JaCoCo мөрийн хамралт 18/18 (100%), салбарын хамралт 15/16 байв. PIT 31 мутантаас 23-ыг устгасан (74%).
+
+## PR #1 — Спецификацийн тестүүдээр илрүүлсэн алдаа
+
+| № | Starter-ийн мөр ба код | Спецификаци | Барьсан тест ба бодит expected/actual | Төрөл |
+|---|---|---|---|---|
+| 1 | 36 — `age <= 6` | 6–17 нас 5000₮ | `basePriceAtBoundaries(6)`: `expected: <5000> but was: <0>` | Зааг |
+| 2 | 42 — `age > 65` | 65–120 нас 4000₮ | `basePriceAtBoundaries(65)`: `expected: <4000> but was: <10000>` | Зааг |
+| 3 | 55 — `price + price / 20` | Weekend нэмэгдэл 20% | `finalPriceCombinations(30, true, 1)`: `expected: <12000> but was: <10500>` | Буруу тогтмол |
+
+- [PR #1](https://github.com/Munkhjin12/lab16/pull/1)
+- [RED CI](https://github.com/Munkhjin12/lab16/actions/runs/50481164161): 36 тестээс 11 нь унасан; гурван тусдаа алдаа.
+- [RED гаралт](results/mvn-test-red.txt), [засварын дараах verify](results/mvn-verify-fixed.txt): 36 тест бүгд амжилттай, coverage check ногоон.
+- [Main branch-ийн шууд push татгалзсан нотолгоо](results/direct-push-rejected.txt).
+
+## Төслийг ажиллуулах
 
 ```bash
-mvn verify                                     # 3 хаалга: checkstyle + тест + хамралт(80%)
-mvn test-compile org.pitest:pitest-maven:mutationCoverage   # тайлан: target/pit-reports/index.html (test-compile-гүй бол «No mutations found»)
+mvn -B clean verify
+mvn -B test-compile org.pitest:pitest-maven:mutationCoverage
 ```
 
-Дэлгэрэнгүйг лабораторийн удирдамжаас харна уу.
+Техникийн ажлын жишиг хувилбарт Claude Code болон Codex ашигласан.
